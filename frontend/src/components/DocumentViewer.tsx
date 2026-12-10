@@ -4,7 +4,8 @@ import { api } from '../lib/api'
 import { IconExternal } from '../lib/icons'
 import { useI18n } from '../lib/i18n'
 import type { Source } from '../lib/types'
-
+import 'pdfjs-dist/web/pdf_viewer.css'
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 interface Props {
   source: Source | null
   onClose: () => void
@@ -297,7 +298,204 @@ function XlsxPreview({
     </div>
   )
 }
+function highlightPdfTextLayer(textLayerEl: HTMLElement, snippet: string) {
+  const clean = snippet.replace(/…$/, '').replace(/\s+/g, ' ').trim().toLowerCase()
+  if (!clean) return
 
+  const needles = [
+    clean.slice(0, 90),
+    clean.slice(0, 50),
+    clean.split(/[.!?]/)[0]?.trim().slice(0, 45) || '',
+  ].filter((n) => n.length >= 10)
+
+  const spans = Array.from(textLayerEl.querySelectorAll('span')) as HTMLElement[]
+  if (!spans.length) return
+
+  let fullText = ''
+  const ranges: { el: HTMLElement; start: number; end: number }[] = []
+  for (const span of spans) {
+    const txt = (span.textContent || '').replace(/\s+/g, ' ')
+    if (!txt) continue
+    const start = fullText.length
+    fullText += (fullText ? ' ' : '') + txt
+    ranges.push({ el: span, start, end: fullText.length })
+  }
+
+  const normalizedFull = fullText.toLowerCase()
+  for (const needle of needles) {
+    const idx = normalizedFull.indexOf(needle)
+    if (idx === -1) continue
+
+    const matchEnd = idx + needle.length
+    let firstHighlighted: HTMLElement | null = null
+
+    for (const r of ranges) {
+      if (r.end >= idx && r.start <= matchEnd) {
+        r.el.style.backgroundColor = 'rgba(254, 240, 138, 0.85)'
+        r.el.style.borderRadius = '3px'
+        r.el.style.boxShadow = '0 0 0 2px #facc15'
+        if (!firstHighlighted) firstHighlighted = r.el
+      }
+    }
+
+    if (firstHighlighted) {
+      firstHighlighted.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+  }
+}
+
+function PdfPreview({
+  fileUrl,
+  initialPage,
+  snippet,
+  trackParams,
+}: {
+  fileUrl: string
+  initialPage?: number | null
+  snippet?: string
+  trackParams: ReturnType<typeof viewerParams>
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const textLayerRef = useRef<HTMLDivElement>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const trackParamsRef = useRef(trackParams)
+  trackParamsRef.current = trackParams
+
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [pageNum, setPageNum] = useState<number>(initialPage && initialPage >= 1 ? initialPage : 1)
+  const [numPages, setNumPages] = useState<number>(0)
+
+  useEffect(() => {
+    setPageNum(initialPage && initialPage >= 1 ? initialPage : 1)
+  }, [fileUrl, initialPage])
+
+  useEffect(() => {
+    let cancelled = false
+    setStatus('loading')
+
+    ;(async () => {
+      try {
+        const pdfjs = await import('pdfjs-dist')
+        pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
+
+        const pdf = await pdfjs.getDocument(fileUrl).promise
+        if (cancelled) return
+
+        setNumPages(pdf.numPages)
+        const safePage = Math.min(Math.max(1, pageNum), pdf.numPages)
+        if (safePage !== pageNum) {
+          setPageNum(safePage)
+          return
+        }
+
+        const page = await pdf.getPage(safePage)
+        if (cancelled) return
+
+        const viewport = page.getViewport({ scale: 1.35 })
+        const canvas = canvasRef.current
+        const textLayerDiv = textLayerRef.current
+        const wrapper = wrapperRef.current
+        if (!canvas || !textLayerDiv || !wrapper) return
+
+        wrapper.style.width = `${viewport.width}px`
+        wrapper.style.height = `${viewport.height}px`
+        canvas.width = viewport.width
+        canvas.height = viewport.height
+
+        const ctx = canvas.getContext('2d')!
+        await page.render({ canvasContext: ctx, viewport, canvas }).promise
+        if (cancelled) return
+
+        textLayerDiv.innerHTML = ''
+        const textContent = await page.getTextContent()
+        const textLayer = new pdfjs.TextLayer({
+          textContentSource: textContent,
+          container: textLayerDiv,
+          viewport,
+        })
+        await textLayer.render()
+        if (cancelled) return
+
+        setStatus('ready')
+        if (snippet && safePage === (initialPage || 1)) {
+          requestAnimationFrame(() => highlightPdfTextLayer(textLayerDiv, snippet))
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setStatus('error')
+          trackEvent(AnalyticsEvent.VIEWER_ERROR, {
+            ...trackParamsRef.current,
+            message: (e instanceof Error ? e.message : 'pdf_preview_failed').slice(0, 120),
+          })
+        }
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [fileUrl, pageNum, initialPage, snippet])
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#f3f4f6' }}>
+      {numPages > 1 && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '12px',
+            padding: '8px',
+            background: '#ffffff',
+            borderBottom: '1px solid #e5e7eb',
+            fontSize: '13px',
+          }}
+        >
+          <button
+            type="button"
+            disabled={pageNum <= 1}
+            onClick={() => setPageNum((p) => Math.max(1, p - 1))}
+          >
+            Prev
+          </button>
+          <span>
+            Page {pageNum} of {numPages}
+          </span>
+          <button
+            type="button"
+            disabled={pageNum >= numPages}
+            onClick={() => setPageNum((p) => Math.min(numPages, p + 1))}
+          >
+            Next
+          </button>
+        </div>
+      )}
+
+      <div style={{ flex: 1, overflow: 'auto', padding: '16px' }}>
+        {status === 'loading' && <p className="viewer-status">Loading PDF...</p>}
+        {status === 'error' && <p className="viewer-status">Unable to preview PDF.</p>}
+        <div
+          ref={wrapperRef}
+          style={{
+            position: 'relative',
+            margin: '0 auto',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
+            background: '#fff',
+            display: status === 'error' ? 'none' : 'block',
+          }}
+        >
+          <canvas ref={canvasRef} style={{ display: 'block' }} />
+          <div
+            ref={textLayerRef}
+            className="textLayer"
+            style={{ position: 'absolute', inset: 0 }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
 export function DocumentViewer({ source, onClose }: Props) {
   const { t } = useI18n()
 

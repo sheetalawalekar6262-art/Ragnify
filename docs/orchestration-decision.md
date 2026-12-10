@@ -1,6 +1,6 @@
-# Orchestration Decision: нужен ли LangGraph?
+﻿# Orchestration Decision: нужен ли LangGraph?
 
-Дата: 2026-10-28. Вопрос: оправдан ли LangGraph для agent-режима AI-RAG-Chat
+Дата: 2026-10-28. Вопрос: оправдан ли LangGraph для agent-режима Ragnify
 сегодня? Короткий ответ: **нет** — с конкретными условиями, при которых
 переоценить.
 

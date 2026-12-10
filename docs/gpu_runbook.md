@@ -1,4 +1,4 @@
-# GPU Runbook — vLLM benchmark для AI-RAG-Chat
+﻿# GPU Runbook — vLLM benchmark для Ragnify
 
 Готовая инструкция запуска `benchmarks/gpu_vllm.py` на арендованном NVIDIA GPU.
 Код бенчмарка и инструкция существуют **до** запуска; самих GPU-цифр в проекте

@@ -1,6 +1,6 @@
-/* ================= Provider error modal =================
+﻿/* ================= Provider error modal =================
    Скопировано из проекта ai-data-pilot (App.css), переменные адаптированы
-   под RAG Chat (--bg-elev вместо --bg — как у модалки просмотрщика). */
+   под Ragnify (--bg-elev вместо --bg — как у модалки просмотрщика). */
 
 .modal-overlay {
   position: fixed;

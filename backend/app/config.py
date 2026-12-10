@@ -1,4 +1,4 @@
-"""Application configuration loaded from environment / .env file.
+﻿"""Application configuration loaded from environment / .env file.
 
 All settings have sane defaults so the app boots and runs in *mock* mode
 without any API keys — ideal for a portfolio demo.
@@ -44,8 +44,8 @@ class Settings(BaseSettings):
     )
 
     # --- App ---
-    app_name: str = "AI RAG Chat"
-    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    app_name: str = "Ragnify"
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"]
 
     # --- Storage paths ---
     data_dir: Path = DATA_DIR

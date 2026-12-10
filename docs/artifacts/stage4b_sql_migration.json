@@ -1,4 +1,4 @@
-{
+﻿{
   "stage": "4C production migration",
   "timestamp": "2026-11-09T11:48:50.088818+00:00",
   "backup_dir": "backups/prod_20261109T114847Z_d818d5",
@@ -27,7 +27,7 @@
   },
   "chroma_report": {
     "timestamp": "2026-11-09T11:48:50.088261+00:00",
-    "chroma_path": "/Users/aamazurenk/Desktop/AI-Engineer/ai-RAG-chat/backend/data/chroma",
+    "chroma_path": "/Users/aamazurenk/Desktop/AI-Engineer/Ragnify/backend/data/chroma",
     "backup_path": "backups/prod_20261109T114847Z_d818d5/chroma_migration/chroma_20261109T114847Z_a8b834",
     "total_chunks": 40,
     "before_missing": 39,

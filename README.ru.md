@@ -1,6 +1,6 @@
-[English](README.md) | Русский
+﻿[English](README.md) | Русский
 
-# 📚 AI RAG Chat — multi-user RAG с измеримой изоляцией
+# 📚 AI Ragnify — multi-user RAG с измеримой изоляцией
 
 **Что делает** — вопросно-ответная система по вашим документам (PDF, Word,
 Excel) с цитатами на точную страницу-источник, гибридным поиском, изоляцией
@@ -36,12 +36,12 @@ SQL скоуп по workspace (documents, conversations) ← цитаты + answ
 - 291 тестов; известные отклонённые оптимизации задокументированы с цифрами —
   [docs/report-mws-ai.md](docs/report-mws-ai.md) §8.
 
-### 🔗 Живое демо → **https://lyakoway-rag-chat.hf.space**
+### 🔗 Живое демо → **https://lyakoway-ragnify.hf.space**
 
-**Открыть сразу настроенным:** [Русский · Светлая](https://lyakoway-rag-chat.hf.space/?lang=ru&theme=light) · [Русский · Тёмная](https://lyakoway-rag-chat.hf.space/?lang=ru&theme=dark) · [English · Light](https://lyakoway-rag-chat.hf.space/?lang=en&theme=light)
+**Открыть сразу настроенным:** [Русский · Светлая](https://lyakoway-ragnify.hf.space/?lang=ru&theme=light) · [Русский · Тёмная](https://lyakoway-ragnify.hf.space/?lang=ru&theme=dark) · [English · Light](https://lyakoway-ragnify.hf.space/?lang=en&theme=light)
 
-[![CI](https://github.com/lyakoway/ai-RAG-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/lyakoway/ai-RAG-chat/actions/workflows/ci.yml)
-[![Demo](https://img.shields.io/badge/demo-🤗%20Hugging%20Face%20Spaces-ff9d00)](https://lyakoway-rag-chat.hf.space)
+[![CI](https://github.com/lyakoway/Ragnify/actions/workflows/ci.yml/badge.svg)](https://github.com/lyakoway/Ragnify/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-🤗%20Hugging%20Face%20Spaces-ff9d00)](https://lyakoway-ragnify.hf.space)
 ![backend](https://img.shields.io/badge/backend-FastAPI-009688)
 ![frontend](https://img.shields.io/badge/frontend-React%2019%20%2B%20Vite-61dafb)
 ![vector](https://img.shields.io/badge/vector-ChromaDB-5c2d91)
@@ -90,7 +90,7 @@ SQL скоуп по workspace (documents, conversations) ← цитаты + answ
 
 ## Возможности
 
-- 🔀 **Три режима** — **RAG Chat** (один поиск → ответ), **AI-агент** (цикл инструментов
+- 🔀 **Три режима** — **Ragnify** (один поиск → ответ), **AI-агент** (цикл инструментов
   с видимыми шагами: список файлов → поиск → ответ) и **Векторный поиск** (семантический
   поиск по фрагментам без LLM, с оценкой релевантности). Переключатель в панели фильтров.
 - 📄 **Поиск по документам** — PDF, Word (.docx), Excel (.xlsx).
@@ -314,7 +314,7 @@ cd backend && .venv/bin/python scripts/make_samples.py
 моделью fastembed (ONNX, мультиязычная, ~120 МБ, без API-ключа), затем ChromaDB
 возвращает ближайшие фрагменты по косинусной близости с оценкой релевантности.
 Клик по результату открывает документ на нужной странице. Тот же механизм
-работает «под капотом» у RAG Chat и AI-агента — режим полезен, чтобы видеть,
+работает «под капотом» у Ragnify и AI-агента — режим полезен, чтобы видеть,
 что именно находится в базе и с какими оценками (удобно для отладки качества
 поиска). API: `GET /api/search?q=...&category=...&top_k=10`.
 

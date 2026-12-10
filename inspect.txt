@@ -1,0 +1,1094 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import './App.css'
+import './styles/chat.css'
+import './styles/documents.css'
+import './styles/search.css'
+import './styles/provider-error.css'
+import { Sidebar } from './components/Sidebar'
+import { TopBar } from './components/TopBar'
+import { ChatView } from './components/ChatView'
+import { SearchView } from './components/SearchView'
+import { DocumentsPanel } from './components/DocumentsPanel'
+import { DocumentViewer } from './components/DocumentViewer'
+import { ProviderErrorModal, isProviderError } from './components/ProviderErrorModal'
+import { useChat } from './hooks/useChat'
+import { AnalyticsEvent, trackEvent } from './lib/analytics'
+import { useI18n } from './lib/i18n'
+import { api } from './lib/api'
+import { initialPref, stripPrefParams } from './lib/prefs'
+import type { ChatMode, Conversation, DocumentItem, ModelInfo, Source } from './lib/types'
+
+type Theme = 'light' | 'dark'
+const THEMES: readonly Theme[] = ['light', 'dark']
+const MODES: readonly ChatMode[] = ['rag', 'agent', 'search']
+
+export default function App() {
+  const { lang } = useI18n()
+
+  // ---- Theme ----
+  // Initial value may come from ?theme= in the URL (see lib/prefs).
+  // Фолбэк темы — системная (prefers-color-scheme); URL ?theme= и
+  // localStorage перекрывают (см. lib/prefs).
+  const systemTheme = (): Theme =>
+    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  const [theme, setTheme] = useState<Theme>(() => initialPref('theme', THEMES, systemTheme()))
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  // ---- Chat mode: classic RAG vs multi-step AI agent ----
+  const [mode, setMode] = useState<ChatMode>(() => initialPref('mode', MODES, 'rag'))
+  useEffect(() => {
+    localStorage.setItem('mode', mode)
+  }, [mode])
+
+  // URL params (?lang=&theme=&mode=) set the initial state once, then are stripped
+  // so the user's own toggles stay authoritative on later reloads.
+  useEffect(() => {
+    stripPrefParams(['lang', 'theme', 'mode'])
+  }, [])
+
+  // ---- Models ----
+  const [models, setModels] = useState<ModelInfo[]>([])
+  const [model, setModel] = useState('mock')
+  useEffect(() => {
+    api.listModels().then((m) => {
+      setModels(m)
+      const firstAvailable = m.find((x) => x.available)
+      if (firstAvailable) setModel(firstAvailable.id)
+    })
+  }, [])
+
+  // ---- Documents + categories ----
+  const [documents, setDocuments] = useState<DocumentItem[]>([])
+  const [categories, setCategories] = useState<string[]>([])
+  const [category, setCategory] = useState('All')
+  // On wide screens the docs panel is docked open; on mobile it starts closed
+  // (it becomes an overlay drawer there).
+  const isWide = typeof window !== 'undefined' && window.innerWidth > 1160
+  const [docsOpen, setDocsOpen] = useState(isWide)
+  const [sidebarOpen, setSidebarOpen] = useState(false) // mobile drawer only
+  const [viewerSource, setViewerSource] = useState<Source | null>(null)
+
+  const refreshDocs = useCallback(async () => {
+    const [docs, cats] = await Promise.all([api.listDocuments(), api.listCategories()])
+    setDocuments(docs)
+    setCategories(cats)
+  }, [])
+  useEffect(() => {
+    refreshDocs()
+  }, [refreshDocs])
+
+  // Poll while any document is still processing.
+  useEffect(() => {
+    if (!documents.some((d) => d.status === 'processing')) return
+    const t = setInterval(refreshDocs, 1500)
+    return () => clearInterval(t)
+  }, [documents, refreshDocs])
+
+  // ---- Conversations ----
+  const [conversations, setConversations] = useState<Conversation[]>([])
+  const [conversationId, setConversationId] = useState<string | null>(null)
+  const refreshConversations = useCallback(async () => {
+    setConversations(await api.listConversations())
+  }, [])
+  useEffect(() => {
+    refreshConversations()
+  }, [refreshConversations])
+
+  // ---- Chat ----
+  const handleTitle = useCallback((cid: string, title: string) => {
+    setConversations((prev) => prev.map((c) => (c.id === cid ? { ...c, title } : c)))
+  }, [])
+  // Автозаголовок пишется фоновой задачей уже после ответа — второй рефреш
+  // через 6 с подхватывает его в сайдбар.
+  const onFinishedWithTitle = useCallback(() => {
+    refreshConversations()
+    setTimeout(refreshConversations, 6000)
+  }, [refreshConversations])
+  const [providerError, setProviderError] = useState<string | null>(null)
+  const { messages, isStreaming, send, stop, reset } = useChat({
+    conversationId,
+    setConversationId,
+    onFinished: onFinishedWithTitle,
+    onError: (msg) => {
+      if (isProviderError(msg)) {
+        setProviderError(msg)
+        trackEvent(AnalyticsEvent.PROVIDER_ERROR_MODAL, {
+          model,
+          message: msg.slice(0, 120),
+        })
+      }
+    },
+    onTitle: handleTitle,
+  })
+
+  // Бейдж «Документы» в шапке считает так же, как панель: с учётом языка
+  // интерфейса (непарные файлы видны всегда). Гейтинг чата — по всем готовым.
+  const visibleDocs = useMemo(
+    () => documents.filter((d) => !d.pair_key || !d.lang || d.lang === lang),
+    [documents, lang],
+  )
+  const readyDocs = useMemo(
+    () => visibleDocs.filter((d) => d.status === 'ready').length,
+    [visibleDocs],
+  )
+
+  const resetChat = useCallback(() => {
+    setConversationId(null)
+    reset([])
+    setSidebarOpen(false)
+  }, [reset])
+
+  const newChat = useCallback(() => {
+    trackEvent(AnalyticsEvent.CHAT_NEW)
+    resetChat()
+  }, [resetChat])
+
+  const openConversation = useCallback(
+    async (id: string) => {
+      try {
+        const detail = await api.getConversation(id)
+        setConversationId(id)
+        if (detail.model) setModel(detail.model)
+        reset(detail.messages)
+        setSidebarOpen(false)
+      } catch (e) {
+        trackEvent(AnalyticsEvent.CONVERSATION_OPEN_ERROR, {
+          conversation_id: id,
+          message: (e instanceof Error ? e.message : 'open_failed').slice(0, 120),
+        })
+      }
+    },
+    [reset],
+  )
+
+  const deleteConversation = useCallback(
+    async (id: string) => {
+      try {
+        await api.deleteConversation(id)
+        if (id === conversationId) resetChat()
+        refreshConversations()
+      } catch (e) {
+        trackEvent(AnalyticsEvent.CONVERSATION_DELETE_ERROR, {
+          conversation_id: id,
+          message: (e instanceof Error ? e.message : 'delete_failed').slice(0, 120),
+        })
+      }
+    },
+    [conversationId, resetChat, refreshConversations],
+  )
+
+  // Блокируем скролл страницы, когда на мобильном открыта шторка
+  // (сайдбар или документы) — иначе фон прокручивается под оверлеем.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1160px)')
+    const update = () => {
+      const overlay = (sidebarOpen || docsOpen) && mq.matches
+      document.body.classList.toggle('no-scroll', overlay)
+    }
+    update()
+    mq.addEventListener('change', update)
+    return () => {
+      mq.removeEventListener('change', update)
+      document.body.classList.remove('no-scroll')
+    }
+  }, [sidebarOpen, docsOpen])
+
+  const handleSend = useCallback(
+    (text: string) => {
+      trackEvent(AnalyticsEvent.CHAT_MESSAGE_SEND, {
+        model,
+        category: category === 'All' ? 'all' : category,
+        mode,
+      })
+      send(text, {
+        model,
+        category: category === 'All' ? null : category,
+        lang,
+        mode,
+      })
+    },
+    [send, model, category, lang, mode],
+  )
+
+  const handleModeChange = useCallback(
+    (next: ChatMode) => {
+      if (next === mode) return
+      trackEvent(AnalyticsEvent.MODE_CHANGE, { from: mode, mode: next })
+      setMode(next)
+    },
+    [mode],
+  )
+
+  const handleModelChange = useCallback((id: string) => {
+    trackEvent(AnalyticsEvent.MODEL_CHANGE, { model: id })
+    setModel(id)
+  }, [])
+
+  const handleCategoryChange = useCallback((c: string) => {
+    trackEvent(AnalyticsEvent.CATEGORY_FILTER, { category: c })
+    setCategory(c)
+  }, [])
+
+  const handleToggleTheme = useCallback(() => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    trackEvent(AnalyticsEvent.THEME_TOGGLE, { theme: next })
+    setTheme(next)
+  }, [theme])
+
+  const handleOpenSource = useCallback((source: Source) => {
+    trackEvent(AnalyticsEvent.SOURCE_CLICK, {
+      filename: source.filename,
+      ...(source.page != null ? { page: source.page } : {}),
+    })
+    setViewerSource(source)
+  }, [])
+
+  const handleMessageFeedback = useCallback((messageId: string, value: 'up' | 'down' | null) => {
+    api.messageFeedback(messageId, value).catch(() => {
+      // Оценка не критична: молча игнорируем сбой сети.
+    })
+  }, [])
+
+  const handleFollowup = useCallback(
+    (question: string) => {
+      trackEvent(AnalyticsEvent.FOLLOWUP_CLICK, {})
+      handleSend(question)
+    },
+    [handleSend],
+  )
+
+  const handleToggleDocs = useCallback(() => {
+    setDocsOpen((v) => {
+      const next = !v
+      trackEvent(AnalyticsEvent.DOCS_PANEL_TOGGLE, { open: next })
+      return next
+    })
+  }, [])
+
+  return (
+    <div className="app">
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        conversations={conversations}
+        activeId={conversationId}
+        onNew={newChat}
+        onOpen={openConversation}
+        onDelete={deleteConversation}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        models={models}
+        model={model}
+        onModelChange={handleModelChange}
+        categories={categories}
+        category={category}
+        onCategoryChange={handleCategoryChange}
+        mode={mode}
+        onModeChange={handleModeChange}
+      />
+
+      <main className="main">
+        <TopBar
+          models={models}
+          model={model}
+          onModelChange={handleModelChange}
+          categories={categories}
+          category={category}
+          onCategoryChange={handleCategoryChange}
+          mode={mode}
+          onModeChange={handleModeChange}
+          docsOpen={docsOpen}
+          onToggleDocs={handleToggleDocs}
+          readyDocs={readyDocs}
+          onMenu={() => setSidebarOpen(true)}
+        />
+        {mode === 'search' ? (
+          <SearchView
+            documents={documents}
+            category={category}
+            onOpenSource={handleOpenSource}
+          />
+        ) : (
+          <ChatView
+            messages={messages}
+            isStreaming={isStreaming}
+            onSend={handleSend}
+            onStop={stop}
+            documents={documents}
+            onOpenSource={handleOpenSource}
+            onFeedback={handleMessageFeedback}
+            onFollowup={handleFollowup}
+            mode={mode}
+          />
+        )}
+      </main>
+
+      {docsOpen && (
+        <DocumentsPanel
+          documents={documents}
+          categories={categories}
+          onUploaded={refreshDocs}
+          onDeleted={refreshDocs}
+          onOpenSource={handleOpenSource}
+          onClose={() => setDocsOpen(false)}
+        />
+      )}
+
+      {/* Backdrop for mobile drawers (sidebar / docs). */}
+      {(sidebarOpen || docsOpen) && (
+        <div
+          className="drawer-backdrop"
+          onClick={() => {
+            setSidebarOpen(false)
+            setDocsOpen(false)
+          }}
+        />
+      )}
+
+      <DocumentViewer source={viewerSource} onClose={() => setViewerSource(null)} />
+
+      {providerError && (
+        <ProviderErrorModal
+          message={providerError}
+          onClose={() => setProviderError(null)}
+        />
+      )}
+    </div>
+  )
+}
+import { Filters } from './Filters'
+import { IconDoc, IconMenu } from '../lib/icons'
+import { useI18n } from '../lib/i18n'
+import type { ChatMode, ModelInfo } from '../lib/types'
+
+interface Props {
+  models: ModelInfo[]
+  model: string
+  onModelChange: (id: string) => void
+  categories: string[]
+  category: string
+  onCategoryChange: (c: string) => void
+  mode: ChatMode
+  onModeChange: (mode: ChatMode) => void
+  docsOpen: boolean
+  onToggleDocs: () => void
+  readyDocs: number
+  onMenu: () => void
+}
+
+export function TopBar({
+  models,
+  model,
+  onModelChange,
+  categories,
+  category,
+  onCategoryChange,
+  mode,
+  onModeChange,
+  docsOpen,
+  onToggleDocs,
+  readyDocs,
+  onMenu,
+}: Props) {
+  const { t } = useI18n()
+  return (
+    <header className="topbar">
+      <button className="menu-btn" onClick={onMenu} title={t('menuTitle')}>
+        <IconMenu width={18} height={18} />
+      </button>
+
+      {/* Desktop: selectors live in the bar. On mobile they move into the drawer. */}
+      <div className="topbar-left">
+        <Filters
+          models={models}
+          model={model}
+          onModelChange={onModelChange}
+          categories={categories}
+          category={category}
+          onCategoryChange={onCategoryChange}
+          mode={mode}
+          onModeChange={onModeChange}
+        />
+      </div>
+
+      {!docsOpen && (
+        <button
+          className="docs-toggle"
+          onClick={onToggleDocs}
+          title={t('documents')}
+        >
+          <IconDoc width={16} height={16} />
+          {t('documents')}
+          <span className="docs-count">{readyDocs}</span>
+        </button>
+      )}
+    </header>
+  )
+}
+import { useEffect, useRef } from 'react'
+import { Composer } from './Composer'
+import { MessageBubble } from './MessageBubble'
+import { IconBot, IconLayers, IconSpark } from '../lib/icons'
+import { AnalyticsEvent, trackEvent } from '../lib/analytics'
+import { buildDocumentSuggestions } from '../lib/suggestions'
+import { useI18n } from '../lib/i18n'
+import type { ChatMessage, ChatMode, DocumentItem, Source } from '../lib/types'
+
+interface Props {
+  messages: ChatMessage[]
+  isStreaming: boolean
+  onSend: (text: string) => void
+  onStop: () => void
+  documents: DocumentItem[]
+  onOpenSource: (source: Source) => void
+  onFeedback: (messageId: string, value: 'up' | 'down' | null) => void
+  onFollowup: (question: string) => void
+  mode: ChatMode
+}
+
+export function ChatView({
+  messages,
+  isStreaming,
+  onSend,
+  onStop,
+  documents,
+  onOpenSource,
+  onFeedback,
+  onFollowup,
+  mode,
+}: Props) {
+  const { t, lang } = useI18n()
+  const isAgent = mode === 'agent'
+  // Подсказки строятся из реальных документов библиотеки; без них — статичные.
+  const staticFallback = isAgent
+    ? [t('agentSuggestion1'), t('agentSuggestion2'), t('agentSuggestion3')]
+    : [t('suggestion1'), t('suggestion2'), t('suggestion3')]
+  const suggestions = buildDocumentSuggestions(documents, lang)
+  const visibleSuggestions = suggestions.length ? suggestions : staticFallback
+  const hasDocuments = documents.some((d) => d.status === 'ready')
+  const endRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [messages])
+
+  const empty = messages.length === 0
+
+  return (
+    <div className={`chat ${isAgent ? 'mode-agent' : 'mode-rag'}`}>
+      <div className="chat-scroll">
+        {empty ? (
+          <div className="welcome">
+            <div className={`welcome-logo ${isAgent ? 'agent' : ''}`}>
+              {isAgent ? <IconBot width={30} height={30} /> : <IconSpark width={30} height={30} />}
+            </div>
+            <div className={`mode-badge ${isAgent ? 'agent' : 'rag'}`}>
+              {isAgent ? t('modeAgent') : t('modeRag')}
+            </div>
+            <h1 className="welcome-title">
+              {isAgent ? t('welcomeTitleAgent') : t('welcomeTitle')}
+            </h1>
+            <p className="welcome-sub">
+              {isAgent ? t('welcomeSubAgent') : t('welcomeSub')}
+            </p>
+
+            {!hasDocuments && (
+              <div className="welcome-note">
+                <IconLayers width={16} height={16} />
+                {t('welcomeNote')}
+              </div>
+            )}
+
+            <div className="suggestions">
+              {visibleSuggestions.map((s, i) => (
+                <button
+                  key={s}
+                  className="suggestion"
+                  disabled={!hasDocuments}
+                  onClick={() => {
+                    trackEvent(AnalyticsEvent.CHAT_SUGGESTION_CLICK, {
+                      index: i + 1,
+                      mode,
+                    })
+                    onSend(s)
+                  }}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="messages">
+            {messages.map((m, i) => (
+              <MessageBubble
+                key={m.id}
+                message={m}
+                isLast={i === messages.length - 1}
+                onOpenSource={onOpenSource}
+                onFeedback={onFeedback}
+                onFollowup={onFollowup}
+              />
+            ))}
+            <div ref={endRef} />
+          </div>
+        )}
+      </div>
+
+      <Composer onSend={onSend} onStop={onStop} isStreaming={isStreaming} />
+    </div>
+  )
+}
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { IconSpark, IconThumbDown, IconThumbUp } from '../lib/icons'
+import { AnalyticsEvent, trackEvent } from '../lib/analytics'
+import { injectCitations } from '../lib/citations'
+import { AgentSteps } from './AgentSteps'
+import { SourceList } from './SourceList'
+import { useI18n } from '../lib/i18n'
+import type { ChatMessage, Source } from '../lib/types'
+
+interface Props {
+  message: ChatMessage
+  onOpenSource: (source: Source) => void
+  onFeedback: (messageId: string, value: 'up' | 'down' | null) => void
+  onFollowup: (question: string) => void
+  isLast: boolean
+}
+
+export function MessageBubble({ message, onOpenSource, onFeedback, onFollowup, isLast }: Props) {
+  const { t } = useI18n()
+  const isUser = message.role === 'user'
+  const steps = message.agent_steps ?? []
+  const showCursor =
+    message.streaming && !message.content && steps.length === 0
+  const sources = message.sources ?? []
+
+  const [sourcesOpen, setSourcesOpen] = useState(false)
+  const [activeSource, setActiveSource] = useState<number | null>(null)
+  // «Думающие» модели (GLM-5.x) молчат до первого токена — поясняем тишину.
+  const [thinkingLong, setThinkingLong] = useState(false)
+  useEffect(() => {
+    if (!message.streaming || message.content || steps.length > 0) {
+      setThinkingLong(false)
+      return
+    }
+    const t = setTimeout(() => setThinkingLong(true), 4000)
+    return () => clearTimeout(t)
+  }, [message.streaming, message.content, steps.length])
+  // Пауза посреди стрима (троттлинг провайдера) — поясняем, что мы живы.
+  const [paused, setPaused] = useState(false)
+  useEffect(() => {
+    if (!message.streaming || !message.content) {
+      setPaused(false)
+      return
+    }
+    setPaused(false)
+    const t = setTimeout(() => setPaused(true), 8000)
+    return () => clearTimeout(t)
+  }, [message.streaming, message.content])
+
+  const goToCitation = (index: number) => {
+    const source = sources[index]
+    trackEvent(AnalyticsEvent.SOURCE_CITATION_CLICK, {
+      index: index + 1,
+      ...(source?.filename ? { filename: source.filename } : {}),
+      ...(source?.page != null ? { page: source.page } : {}),
+    })
+    setSourcesOpen(true)
+    // Re-trigger scroll even if the same index is clicked twice.
+    setActiveSource(null)
+    requestAnimationFrame(() => setActiveSource(index))
+  }
+
+  const handleSourcesToggle = () => {
+    const next = !sourcesOpen
+    trackEvent(AnalyticsEvent.SOURCES_TOGGLE, {
+      open: next,
+      count: sources.length,
+    })
+    setSourcesOpen(next)
+  }
+
+  const handleFeedback = (value: 'up' | 'down') => {
+    const next = message.feedback === value ? null : value // повторный клик снимает
+    trackEvent(AnalyticsEvent.ANSWER_FEEDBACK, { value: next ?? 'clear' })
+    onFeedback(message.serverId ?? message.id, next)
+  }
+
+  // Markdown renderers that make citation markers ([1]) clickable.
+  const withCites = (children: ReactNode) =>
+    injectCitations(children, sources.length, goToCitation, (n) => t('sourceN', { n }))
+  const mdComponents = {
+    p: (p: ComponentProps<'p'>) => <p>{withCites(p.children)}</p>,
+    li: (p: ComponentProps<'li'>) => <li>{withCites(p.children)}</li>,
+    td: (p: ComponentProps<'td'>) => <td>{withCites(p.children)}</td>,
+    strong: (p: ComponentProps<'strong'>) => <strong>{withCites(p.children)}</strong>,
+    em: (p: ComponentProps<'em'>) => <em>{withCites(p.children)}</em>,
+  }
+
+  return (
+    <div className={`msg ${isUser ? 'msg-user' : 'msg-ai'}`}>
+      {!isUser && (
+        <div className="msg-avatar">
+          <IconSpark width={16} height={16} />
+        </div>
+      )}
+      <div className="msg-body">
+        {!isUser && (steps.length > 0 || (message.streaming && message.agent_steps)) && (
+          <AgentSteps
+            steps={steps}
+            streaming={Boolean(message.streaming && !message.content)}
+          />
+        )}
+        {(isUser || showCursor || message.content) && (
+          <div className={`bubble ${isUser ? 'bubble-user' : 'bubble-ai'}`}>
+            {showCursor ? (
+              <div className="typing-wrap">
+                <div className="typing">
+                  <span /><span /><span />
+                </div>
+                {thinkingLong && <div className="thinking-note">{t('modelThinking')}</div>}
+              </div>
+            ) : isUser ? (
+              <span className="bubble-plain">{message.content}</span>
+            ) : (
+              <div className="markdown">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+                  {message.content}
+                </ReactMarkdown>
+                {message.streaming && <span className="caret" />}
+                {message.streaming && paused && (
+                  <span className="thinking-note inline">{t('providerSlow')}</span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {!isUser && sources.length > 0 && (
+          <SourceList
+            sources={sources}
+            open={sourcesOpen}
+            onToggle={handleSourcesToggle}
+            activeIndex={activeSource}
+            onOpenSource={onOpenSource}
+          />
+        )}
+        {!isUser && !message.streaming && message.content && (
+          <div className="msg-feedback">
+            <button
+              className={`fb-btn ${message.feedback === 'up' ? 'active' : ''}`}
+              onClick={() => handleFeedback('up')}
+              title={t('feedbackUp')}
+            >
+              <IconThumbUp width={15} height={15} />
+            </button>
+            <button
+              className={`fb-btn ${message.feedback === 'down' ? 'active' : ''}`}
+              onClick={() => handleFeedback('down')}
+              title={t('feedbackDown')}
+            >
+              <IconThumbDown width={15} height={15} />
+            </button>
+          </div>
+        )}
+        {!isUser && isLast && !message.streaming && (message.followups?.length ?? 0) > 0 && (
+          <div className="msg-followups">
+            {message.followups!.map((q) => (
+              <button key={q} className="followup-chip" onClick={() => onFollowup(q)}>
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnalyticsEvent, trackEvent } from '../lib/analytics'
+import { api } from '../lib/api'
+import { IconExternal } from '../lib/icons'
+import { useI18n } from '../lib/i18n'
+import type { Source } from '../lib/types'
+
+interface Props {
+  source: Source | null
+  onClose: () => void
+}
+
+const XLSX_PREVIEW_MAX_ROWS = 500
+
+function fileExt(filename: string) {
+  return filename.split('.').pop()?.toLowerCase() ?? ''
+}
+
+function viewerMode(ext: string): 'pdf' | 'docx' | 'xlsx' | 'fallback' {
+  if (ext === 'pdf') return 'pdf'
+  if (ext === 'docx') return 'docx'
+  if (ext === 'xlsx' || ext === 'xls') return 'xlsx'
+  return 'fallback'
+}
+
+function viewerParams(source: Source) {
+  const ext = fileExt(source.filename)
+  return {
+    filename: source.filename,
+    format: ext || 'unknown',
+    mode: viewerMode(ext),
+    ...(source.page != null ? { page: source.page } : {}),
+  }
+}
+
+function DocxPreview({
+  fileUrl,
+  trackParams,
+}: {
+  fileUrl: string
+  trackParams: ReturnType<typeof viewerParams>
+}) {
+  const { t } = useI18n()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const trackParamsRef = useRef(trackParams)
+  trackParamsRef.current = trackParams
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+
+    let cancelled = false
+    setStatus('loading')
+    el.innerHTML = ''
+
+    ;(async () => {
+      try {
+        const [{ renderAsync }, res] = await Promise.all([
+          import('docx-preview'),
+          fetch(fileUrl),
+        ])
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const buffer = await res.arrayBuffer()
+        if (cancelled) return
+        await renderAsync(buffer, el, undefined, {
+          className: 'docx',
+          inWrapper: true,
+          ignoreWidth: false,
+          ignoreHeight: false,
+          breakPages: true,
+          renderHeaders: true,
+          renderFooters: true,
+        })
+        if (!cancelled) setStatus('ready')
+      } catch (e) {
+        if (!cancelled) {
+          setStatus('error')
+          trackEvent(AnalyticsEvent.VIEWER_ERROR, {
+            ...trackParamsRef.current,
+            message: (e instanceof Error ? e.message : 'preview_failed').slice(0, 120),
+          })
+        }
+      }
+    })()
+
+    return () => {
+      cancelled = true
+      el.innerHTML = ''
+    }
+  }, [fileUrl])
+
+  return (
+    <div className="viewer-docx-wrap">
+      {status === 'loading' && <p className="viewer-status">{t('viewerDocxLoading')}</p>}
+      {status === 'error' && <p className="viewer-status">{t('viewerDocxError')}</p>}
+      <div
+        ref={containerRef}
+        className={`viewer-docx ${status === 'ready' ? 'ready' : ''}`}
+      />
+    </div>
+  )
+}
+
+type SheetPreview = {
+  name: string
+  rows: string[][]
+  truncated: boolean
+  totalRows: number
+}
+
+function XlsxPreview({
+  fileUrl,
+  trackParams,
+}: {
+  fileUrl: string
+  trackParams: ReturnType<typeof viewerParams>
+}) {
+  const { t } = useI18n()
+  const trackParamsRef = useRef(trackParams)
+  trackParamsRef.current = trackParams
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [sheets, setSheets] = useState<SheetPreview[]>([])
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    setStatus('loading')
+    setSheets([])
+    setActive(0)
+
+    ;(async () => {
+      try {
+        const [XLSX, res] = await Promise.all([import('xlsx'), fetch(fileUrl)])
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const buffer = await res.arrayBuffer()
+        if (cancelled) return
+
+        const wb = XLSX.read(buffer, { type: 'array' })
+        const parsed: SheetPreview[] = wb.SheetNames.map((name) => {
+          const ws = wb.Sheets[name]
+          const all = XLSX.utils.sheet_to_json<(string | number | boolean | null)[]>(ws, {
+            header: 1,
+            defval: '',
+            raw: false,
+          })
+          const rows = all.map((row) =>
+            (Array.isArray(row) ? row : []).map((cell) =>
+              cell == null || cell === '' ? '' : String(cell),
+            ),
+          )
+          return {
+            name,
+            rows: rows.slice(0, XLSX_PREVIEW_MAX_ROWS),
+            truncated: rows.length > XLSX_PREVIEW_MAX_ROWS,
+            totalRows: rows.length,
+          }
+        })
+
+        if (!cancelled) {
+          setSheets(parsed)
+          setStatus('ready')
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setStatus('error')
+          trackEvent(AnalyticsEvent.VIEWER_ERROR, {
+            ...trackParamsRef.current,
+            message: (e instanceof Error ? e.message : 'preview_failed').slice(0, 120),
+          })
+        }
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [fileUrl])
+
+  const sheet = sheets[active]
+
+  return (
+    <div className="viewer-xlsx">
+      {status === 'loading' && <p className="viewer-status">{t('viewerXlsxLoading')}</p>}
+      {status === 'error' && <p className="viewer-status">{t('viewerXlsxError')}</p>}
+
+      {status === 'ready' && sheet && (
+        <>
+          <div className="viewer-xlsx-scroll">
+            {sheet.rows.length === 0 ? (
+              <p className="viewer-status">{t('viewerXlsxEmpty')}</p>
+            ) : (
+              <table className="viewer-xlsx-table">
+                <tbody>
+                  {sheet.rows.map((row, ri) => (
+                    <tr key={ri} className={ri === 0 ? 'head' : undefined}>
+                      <th className="row-num" scope="row">
+                        {ri + 1}
+                      </th>
+                      {row.map((cell, ci) => (
+                        <td key={ci}>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {sheet.truncated && (
+              <p className="viewer-xlsx-note">
+                {t('viewerXlsxTruncated', {
+                  shown: XLSX_PREVIEW_MAX_ROWS,
+                  total: sheet.totalRows,
+                })}
+              </p>
+            )}
+          </div>
+
+          {sheets.length > 1 && (
+            <div className="viewer-xlsx-tabs" role="tablist">
+              {sheets.map((s, i) => (
+                <button
+                  key={s.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  className={`viewer-xlsx-tab ${i === active ? 'active' : ''}`}
+                  onClick={() => setActive(i)}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+export function DocumentViewer({ source, onClose }: Props) {
+  const { t } = useI18n()
+
+  const closeViewer = useCallback(() => {
+    if (source) {
+      trackEvent(AnalyticsEvent.VIEWER_CLOSE, viewerParams(source))
+    }
+    onClose()
+  }, [source, onClose])
+
+  useEffect(() => {
+    if (!source) return
+    trackEvent(AnalyticsEvent.VIEWER_OPEN, viewerParams(source))
+  }, [source])
+
+  useEffect(() => {
+    if (!source) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeViewer()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [source, closeViewer])
+
+  if (!source) return null
+
+  const ext = fileExt(source.filename)
+  const mode = viewerMode(ext)
+  const fileUrl = api.documentFileUrl(source.document_id)
+  // PDF.js/native viewer honours #page= to jump straight to the cited page.
+  const pdfUrl = source.page ? `${fileUrl}#page=${source.page}&view=FitH` : fileUrl
+  const params = viewerParams(source)
+
+  return (
+    <div className="viewer-overlay" onClick={closeViewer}>
+      <div className="viewer" onClick={(e) => e.stopPropagation()}>
+        <div className="viewer-head">
+          <div className="viewer-title">
+            <strong>{source.filename}</strong>
+            {source.page != null && (
+              <span className="viewer-page">{t('page', { n: source.page })}</span>
+            )}
+          </div>
+          <div className="viewer-actions">
+            <a
+              className="viewer-open"
+              href={fileUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => trackEvent(AnalyticsEvent.VIEWER_NEW_TAB, params)}
+            >
+              <IconExternal width={15} height={15} /> {t('viewerNewTab')}
+            </a>
+            <button
+              className="viewer-close"
+              onClick={closeViewer}
+              title={t('viewerClose')}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div className="viewer-body">
+          {mode === 'pdf' ? (
+            <iframe className="viewer-frame" src={pdfUrl} title={source.filename} />
+          ) : mode === 'docx' ? (
+            <DocxPreview fileUrl={fileUrl} trackParams={params} />
+          ) : mode === 'xlsx' ? (
+            <XlsxPreview fileUrl={fileUrl} trackParams={params} />
+          ) : (
+            <div className="viewer-fallback">
+              <p>
+                {t('viewerPreviewUnsupported')}
+                {source.page != null && <> {t('viewerFromPage', { n: source.page })}</>}
+              </p>
+              <blockquote className="viewer-snippet">{source.snippet}</blockquote>
+              <a
+                className="viewer-download"
+                href={fileUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => trackEvent(AnalyticsEvent.VIEWER_DOWNLOAD, params)}
+              >
+                {t('viewerDownload')}
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
+
+const CITE_RE = /(\[\d+\])/g
+
+/**
+ * Walk React children and turn textual citation markers like `[1]` into
+ * clickable buttons. Recurses into elements so citations inside bold/italic
+ * still work. `count` bounds valid indices so stray `[9]` isn't clickable.
+ */
+export function injectCitations(
+  children: ReactNode,
+  count: number,
+  onCite: (index: number) => void,
+  titleFor: (n: number) => string,
+): ReactNode {
+  return Children.map(children, (child) => {
+    if (typeof child === 'string') {
+      const parts = child.split(CITE_RE)
+      return parts.map((part, i) => {
+        const m = part.match(/^\[(\d+)\]$/)
+        if (m) {
+          const n = Number(m[1])
+          if (n >= 1 && n <= count) {
+            return (
+              <button
+                key={i}
+                type="button"
+                className="cite-ref"
+                onClick={() => onCite(n - 1)}
+                title={titleFor(n)}
+              >
+                {n}
+              </button>
+            )
+          }
+        }
+        return part
+      })
+    }
+    if (isValidElement(child)) {
+      const el = child as ReactElement<{ children?: ReactNode }>
+      if (el.props?.children) {
+        return cloneElement(
+          el,
+          undefined,
+          injectCitations(el.props.children, count, onCite, titleFor),
+        )
+      }
+    }
+    return child
+  })
+}

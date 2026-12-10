@@ -1,4 +1,4 @@
-export const YANDEX_METRIKA_ID = import.meta.env.VITE_YANDEX_METRIKA_ID
+﻿export const YANDEX_METRIKA_ID = import.meta.env.VITE_YANDEX_METRIKA_ID
 export const GA4_MEASUREMENT_ID = import.meta.env.VITE_GA4_MEASUREMENT_ID
 
 /**
@@ -37,7 +37,7 @@ export const AnalyticsEvent = {
   CONVERSATION_DELETE_ERROR: 'conversation_delete_error',
   CATEGORY_FILTER: 'category_filter',
   MODEL_CHANGE: 'model_change',
-  /** Переключатель «Режим: RAG Chat | AI Агент» */
+  /** Переключатель «Режим: Ragnify | AI Агент» */
   MODE_CHANGE: 'mode_change',
   /** Поиск выполнен в режиме «Векторный поиск» */
   VECTOR_SEARCH: 'vector_search',

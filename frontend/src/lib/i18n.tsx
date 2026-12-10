@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { initialPref } from './prefs'
 
 export type Lang = 'ru' | 'en'
@@ -28,7 +28,7 @@ const dict = {
     available: 'Доступна',
     unavailable: 'Нет ключа / офлайн',
     mode: 'Режим',
-    modeRag: 'RAG Chat',
+    modeRag: 'Ragnify',
     modeAgent: 'AI Агент',
     modeSearch: 'Векторный поиск',
     modeRagHint: 'Один поиск → ответ',
@@ -136,7 +136,7 @@ const dict = {
     available: 'Available',
     unavailable: 'No key / offline',
     mode: 'Mode',
-    modeRag: 'RAG Chat',
+    modeRag: 'Ragnify',
     modeAgent: 'AI Agent',
     modeSearch: 'Vector search',
     modeRagHint: 'One retrieve → answer',

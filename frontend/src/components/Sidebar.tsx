@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { IconChat, IconMoon, IconPlus, IconSpark, IconSun, IconTrash } from '../lib/icons'
 import { AnalyticsEvent, trackEvent } from '../lib/analytics'
 import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
@@ -80,7 +80,7 @@ export function Sidebar({
       <div className="brand">
         <div className="brand-logo"><IconSpark width={20} height={20} /></div>
         <div>
-          <div className="brand-title">RAG Chat</div>
+          <div className="brand-title">Ragnify</div>
           <div className="brand-sub">{t('brandSub')}</div>
         </div>
         <button className="sidebar-close" onClick={onClose} title={t('hidePanel')}>✕</button>

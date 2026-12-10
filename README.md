@@ -1,5 +1,5 @@
----
-title: AI RAG Chat
+﻿---
+title: AI Ragnify
 emoji: 📚
 colorFrom: indigo
 colorTo: purple
@@ -10,7 +10,7 @@ pinned: false
 
 English | [Русский](README.ru.md)
 
-# 📚 AI RAG Chat — multi-user RAG with measured isolation
+# 📚 AI Ragnify — multi-user RAG with measured isolation
 
 **What it does** — document Q&A over your own files (PDF, Word, Excel) with
 citations to the exact source page, hybrid retrieval, per-workspace isolation
@@ -46,12 +46,12 @@ workspace-scoped SQL (documents, conversations) ← citations + answer eval ← 
 - 291 tests; known rejected optimizations documented with evidence —
   [docs/report-mws-ai.md](docs/report-mws-ai.md) §8.
 
-### 🔗 Live demo → **https://lyakoway-rag-chat.hf.space**
+### 🔗 Live demo → **https://lyakoway-ragnify.hf.space**
 
-**Open pre-configured:** [English · Light](https://lyakoway-rag-chat.hf.space/?lang=en&theme=light) · [English · Dark](https://lyakoway-rag-chat.hf.space/?lang=en&theme=dark) · [Русский · Тёмная](https://lyakoway-rag-chat.hf.space/?lang=ru&theme=dark)
+**Open pre-configured:** [English · Light](https://lyakoway-ragnify.hf.space/?lang=en&theme=light) · [English · Dark](https://lyakoway-ragnify.hf.space/?lang=en&theme=dark) · [Русский · Тёмная](https://lyakoway-ragnify.hf.space/?lang=ru&theme=dark)
 
-[![CI](https://github.com/lyakoway/ai-RAG-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/lyakoway/ai-RAG-chat/actions/workflows/ci.yml)
-[![Demo](https://img.shields.io/badge/demo-🤗%20Hugging%20Face%20Spaces-ff9d00)](https://lyakoway-rag-chat.hf.space)
+[![CI](https://github.com/lyakoway/Ragnify/actions/workflows/ci.yml/badge.svg)](https://github.com/lyakoway/Ragnify/actions/workflows/ci.yml)
+[![Demo](https://img.shields.io/badge/demo-🤗%20Hugging%20Face%20Spaces-ff9d00)](https://lyakoway-ragnify.hf.space)
 ![backend](https://img.shields.io/badge/backend-FastAPI-009688)
 ![frontend](https://img.shields.io/badge/frontend-React%2019%20%2B%20Vite-61dafb)
 ![vector](https://img.shields.io/badge/vector-ChromaDB-5c2d91)
@@ -101,7 +101,7 @@ Sources with relevance scores and 👍/👎 feedback on answers:
 
 ## Features
 
-- 🔀 **Three modes** — **RAG Chat** (one retrieval → answer), **AI Agent** (a tool
+- 🔀 **Three modes** — **Ragnify** (one retrieval → answer), **AI Agent** (a tool
   loop with visible steps: list files → search → answer) and **Vector Search**
   (semantic search over chunks without an LLM, with relevance scores). Mode
   switcher in the filter panel.
