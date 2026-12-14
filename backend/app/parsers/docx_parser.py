@@ -1,4 +1,4 @@
-"""Word (.docx) parsing.
+﻿"""Word (.docx) parsing.
 
 Word has no fixed pagination we can read reliably, so we group paragraphs
 (and tables) into evenly sized pseudo-pages. This keeps citations meaningful
@@ -19,7 +19,7 @@ def parse(path: Path) -> list[PageSegment]:
     try:
         doc = DocxDocument(str(path))
     except Exception as exc:  # noqa: BLE001
-        raise ParseError(f"Не удалось прочитать Word-документ: {exc}") from exc
+        raise ParseError(f"Failed to read Word document: {exc}") from exc
 
     blocks: list[str] = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
 

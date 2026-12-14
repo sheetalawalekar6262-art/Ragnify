@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnalyticsEvent, trackEvent } from '../lib/analytics'
 import { api } from '../lib/api'
 import { IconExternal } from '../lib/icons'
@@ -345,6 +345,7 @@ function highlightPdfTextLayer(textLayerEl: HTMLElement, snippet: string) {
   }
 }
 
+// @ts-ignore unused legacy helper
 function PdfPreview({
   fileUrl,
   initialPage,
@@ -379,7 +380,7 @@ function PdfPreview({
         const pdfjs = await import('pdfjs-dist')
         pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
 
-        const pdf = await pdfjs.getDocument(fileUrl).promise
+        const pdf = await pdfjs.getDocument({ url: fileUrl }).promise
         if (cancelled) return
 
         setNumPages(pdf.numPages)

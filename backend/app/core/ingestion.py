@@ -1,4 +1,4 @@
-"""Ingestion service: parse -> chunk -> embed -> index, updating the DB row."""
+﻿"""Ingestion service: parse -> chunk -> embed -> index, updating the DB row."""
 from __future__ import annotations
 
 import re
@@ -78,7 +78,7 @@ def ingest_document(db: Session, document: Document, path: Path) -> None:
         document.error = str(exc)
     except Exception as exc:  # noqa: BLE001
         document.status = "error"
-        document.error = f"Ошибка обработки: {exc}"
+        document.error = f"Processing error: {exc}"
     finally:
         db.add(document)
         db.commit()

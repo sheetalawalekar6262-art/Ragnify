@@ -1,5 +1,5 @@
-import { Dropdown, type DropdownOption } from './Dropdown'
-import { IconBot, IconLayers, IconSpark } from '../lib/icons'
+﻿import { Dropdown, type DropdownOption } from './Dropdown'
+import { IconBot, IconSpark } from '../lib/icons'
 import { useI18n } from '../lib/i18n'
 import type { ChatMode, ModelInfo } from '../lib/types'
 
@@ -27,9 +27,6 @@ export function Filters({
   models,
   model,
   onModelChange,
-  categories,
-  category,
-  onCategoryChange,
   mode,
   onModeChange,
 }: Props) {

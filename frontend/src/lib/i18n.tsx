@@ -1,9 +1,7 @@
 ﻿import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { initialPref } from './prefs'
 
 export type Lang = 'ru' | 'en'
 
-const LANGS: readonly Lang[] = ['ru', 'en']
 
 /** Flat translation dictionary. `{var}` placeholders are filled by t(key, vars). */
 const dict = {

@@ -1,4 +1,4 @@
-"""Common parsing types + dispatch by content type / extension."""
+﻿"""Common parsing types + dispatch by content type / extension."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -32,7 +32,7 @@ def parse_document(path: Path, content_type: str) -> list[PageSegment]:
         return docx_parser.parse(path)
     if ext in {".xlsx", ".xls"} or "sheet" in content_type or "excel" in content_type:
         return xlsx_parser.parse(path)
-    raise ParseError(f"Неподдерживаемый тип файла: {ext or content_type}")
+    raise ParseError(f"Unsupported file type: {ext or content_type}")
 
 
 def page_count(segments: list[PageSegment]) -> int:

@@ -1,4 +1,4 @@
-"""Excel (.xlsx) parsing — one segment per sheet, rows serialized as text.
+﻿"""Excel (.xlsx) parsing — one segment per sheet, rows serialized as text.
 
 Each sheet becomes a "page" whose label is the sheet name, so a citation can
 point at exactly which sheet an answer came from.
@@ -18,7 +18,7 @@ def parse(path: Path) -> list[PageSegment]:
     try:
         wb = load_workbook(str(path), read_only=True, data_only=True)
     except Exception as exc:  # noqa: BLE001
-        raise ParseError(f"Не удалось прочитать Excel-файл: {exc}") from exc
+        raise ParseError(f"Failed to read Excel file: {exc}") from exc
 
     segments: list[PageSegment] = []
     for page, sheet in enumerate(wb.worksheets, start=1):

@@ -1,5 +1,5 @@
 /* ================= Documents panel ================= */
-.docs-panel {
+/* .docs-panel {
   width: 340px;
   display: flex;
   flex-direction: column;
@@ -23,6 +23,231 @@
   animation-delay: 0.08s;
 }
 .docs-upload { animation: enterUp 0.4s var(--ease) both; animation-delay: 0.14s; }
+.docs-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+.docs-close {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  font-size: 15px;
+  transition: background 0.15s;
+}
+.docs-close:hover { background: var(--bg-soft); color: var(--text); }
+
+/* ---- Upload ---- */
+/* .docs-upload { padding: 16px 18px; border-bottom: 1px solid var(--border); }
+.docs-cat-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 6px;
+}
+.docs-cat-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+  margin-bottom: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.docs-cat-input:focus { border-color: var(--accent); }
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 16px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s var(--ease);
+}
+.dropzone:hover, .dropzone.over {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  color: var(--accent);
+}
+.dropzone-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.dropzone.over .dropzone-title, .dropzone:hover .dropzone-title { color: var(--accent); }
+.dropzone-sub { font-size: 11.5px; }
+.docs-error { color: #ef4444; font-size: 12.5px; margin: 10px 0 0; }
+
+/* ---- List ---- */
+/* .docs-list { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.docs-empty { color: var(--text-muted); font-size: 13px; text-align: center; padding: 24px 12px; }
+.docs-empty-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.docs-empty-block .docs-empty { padding: 0; }
+.demo-load-btn { font-size: 12.5px; padding: 9px 14px; }
+.demo-load-btn:disabled { opacity: 0.6; }
+
+.doc-item {
+  display: flex;
+  gap: 11px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  transition: border-color 0.15s;
+  animation: fadeUp 0.35s var(--ease) both;
+}
+.doc-item:hover { border-color: var(--border-strong); }
+.doc-ext {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.02em;
+  background: #64748b;
+}
+.ext-pdf { background: #ef4444; }
+.ext-docx, .ext-doc { background: #2563eb; }
+.ext-xlsx, .ext-xls { background: #16a34a; }
+
+.doc-info { flex: 1; min-width: 0; }
+.doc-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+} */
+/* Клик по имени открывает просмотрщик (для .doc fallback покажет кнопку скачивания). */
+/* .doc-name.clickable {
+  display: block;
+  width: 100%;
+  text-align: left;
+  transition: color 0.15s;
+}
+.doc-name.clickable:hover { color: var(--accent); }
+.doc-actions {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.doc-action {
+  color: var(--text-muted);
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.15s, background 0.15s;
+}
+.doc-action:hover { color: var(--accent); background: var(--bg-soft); }
+.doc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.doc-badge {
+  padding: 1px 8px;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.doc-status { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-top: 6px; }
+.doc-status.processing { color: var(--accent); }
+.doc-status.error { color: #ef4444; }
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.doc-del {
+  color: var(--text-muted);
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.15s, background 0.15s;
+}
+.doc-del:hover { color: #ef4444; background: var(--bg-soft); } */
+
+/* On tablet/mobile the docs panel floats above content as a right drawer. */
+/* @media (max-width: 1160px) {
+  .docs-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: min(340px, 88vw);
+    z-index: 130;
+    box-shadow: var(--shadow-lg);
+  }
+} */
+
+/* Телефон (<480px): панель открывается на всю ширину экрана. */
+/* @media (max-width: 480px) {
+  .docs-panel {
+    width: 100%;
+    box-shadow: none;
+  }
+}  */
+  /* ================= Documents panel (Smooth Slide Drawer) ================= */
+.docs-panel {
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev);
+  border-left: 1px solid var(--border);
+  overflow: hidden;
+  transition: width 0.28s var(--ease), transform 0.28s var(--ease), opacity 0.22s var(--ease);
+}
+
+.docs-panel.collapsed {
+  width: 0;
+  border-left-color: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.docs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  animation: enterUp 0.4s var(--ease) both;
+  animation-delay: 0.08s;
+  flex-shrink: 0;
+}
+.docs-upload {
+  animation: enterUp 0.4s var(--ease) both;
+  animation-delay: 0.14s;
+  flex-shrink: 0;
+}
 .docs-head h2 {
   display: flex;
   align-items: center;
@@ -136,7 +361,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Клик по имени открывает просмотрщик (для .doc fallback покажет кнопку скачивания). */
 .doc-name.clickable {
   display: block;
   width: 100%;
@@ -194,6 +418,26 @@
 }
 .doc-del:hover { color: #ef4444; background: var(--bg-soft); }
 
+/* ---- Right Sidebar Footer (About Us) ---- */
+.docs-footer {
+  display: flex;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding: 12px 14px;
+  background: var(--bg-elev);
+  flex-shrink: 0;
+}
+
+.aboutus-footer-btn {
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.aboutus-footer-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* On tablet/mobile the docs panel floats above content as a right drawer. */
 @media (max-width: 1160px) {
   .docs-panel {
@@ -204,13 +448,255 @@
     width: min(340px, 88vw);
     z-index: 130;
     box-shadow: var(--shadow-lg);
+    transform: translateX(100%);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .docs-panel.open {
+    transform: translateX(0);
+  }
+  .docs-panel.collapsed {
+    width: min(340px, 88vw);
+    transform: translateX(100%);
+    opacity: 1;
+    pointer-events: none;
   }
 }
 
-/* Телефон (<480px): панель открывается на всю ширину экрана. */
+/* Phone (<480px): full-width drawer */
 @media (max-width: 480px) {
-  .docs-panel {
+  .docs-panel,
+  .docs-panel.collapsed {
     width: 100%;
     box-shadow: none;
   }
+}
+
+/* ================= About Us Modal ================= */
+.aboutus-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(6, 8, 14, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeUp 0.2s var(--ease);
+}
+
+.aboutus-modal {
+  width: 100%;
+  max-width: 780px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+}
+
+.aboutus-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.aboutus-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.aboutus-header p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.aboutus-body {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  font-size: 13.5px;
+}
+
+.aboutus-section h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.aboutus-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.aboutus-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.aboutus-card {
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.aboutus-card-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.aboutus-card-desc {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.aboutus-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.aboutus-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-soft);
+}
+
+.aboutus-stack-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12.5px;
+}
+
+.aboutus-stack-label {
+  color: var(--text-muted);
+}
+
+.aboutus-stack-val {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.aboutus-team-sub {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.aboutus-links {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.aboutus-link-btn {
+  padding: 7px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.aboutus-link-btn:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.aboutus-link-soon {
+  padding: 7px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.aboutus-papers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aboutus-paper-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.aboutus-paper-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.aboutus-paper-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.aboutus-paper-tag {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.aboutus-paper-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.aboutus-paper-authors {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.aboutus-paper-arrow {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
 }

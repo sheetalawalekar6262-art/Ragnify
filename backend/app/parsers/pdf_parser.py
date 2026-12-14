@@ -1,4 +1,4 @@
-"""PDF parsing with per-page text extraction (page numbers preserved)."""
+﻿"""PDF parsing with per-page text extraction (page numbers preserved)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -12,7 +12,7 @@ def parse(path: Path) -> list[PageSegment]:
     try:
         reader = PdfReader(str(path))
     except Exception as exc:  # noqa: BLE001
-        raise ParseError(f"Не удалось прочитать PDF: {exc}") from exc
+        raise ParseError(f"Failed to read PDF: {exc}") from exc
 
     segments: list[PageSegment] = []
     for i, page in enumerate(reader.pages, start=1):

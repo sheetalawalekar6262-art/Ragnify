@@ -1,6 +1,5 @@
 ﻿import { useState } from 'react'
 import { IconChat, IconMoon, IconPlus, IconSpark, IconSun, IconTrash } from '../lib/icons'
-import { AnalyticsEvent, trackEvent } from '../lib/analytics'
 import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 import { Filters } from './Filters'
 import { useI18n, type TKey } from '../lib/i18n'
