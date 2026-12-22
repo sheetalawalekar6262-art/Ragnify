@@ -17,11 +17,9 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* brand accent */
-  --accent: #6366f1;
-  --accent-2: #8b5cf6;
-  --accent-grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #d946ef 100%);
+  --accent: #cbcbf9;
+  --accent-2: #dad4e7;
 }
-
 /* ---------- Light theme (default) ---------- */
 :root,
 :root[data-theme='light'] {

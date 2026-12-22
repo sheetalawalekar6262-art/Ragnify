@@ -1,4 +1,4 @@
-﻿---
+---
 title: AI Ragnify
 emoji: 📚
 colorFrom: indigo

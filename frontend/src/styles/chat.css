@@ -63,6 +63,7 @@
   text-align: left;
   transition: all 0.15s var(--ease);
 }
+
 .suggestion:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--text);
@@ -321,10 +322,10 @@
   border-radius: var(--r-md);
   display: grid;
   place-items: center;
-  color: #fff;
+  color: #f3f8f5;
   transition: transform 0.15s, opacity 0.15s;
 }
-.composer-btn.send { background: var(--accent-grad); }
+.composer-btn.send { background: linear-gradient(135deg, #10b981, #059669);; }
 .composer-btn.send:hover:not(:disabled) { transform: scale(1.05); }
 .composer-btn.stop { background: #ef4444; }
 

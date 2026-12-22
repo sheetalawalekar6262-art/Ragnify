@@ -76,14 +76,24 @@ export function Sidebar({
       style={swipe.style}
       {...swipe.handlers}
     >
-      <div className="brand">
-        <div className="brand-logo"><IconSpark width={20} height={20} /></div>
-        <div>
-          <div className="brand-title">Ragnify</div>
-          <div className="brand-sub">{t('brandSub')}</div>
-        </div>
-        <button className="sidebar-close" onClick={onClose} title={t('hidePanel')}>✕</button>
-      </div>
+     <div className="brand">
+  <div className="brand-logo">
+    <img src="/ragnify-logo.png" alt="Ragnify Logo" />
+  </div>
+
+  <div>
+    <div className="brand-title">Ragnify</div>
+    <div className="brand-sub">{t('brandSub')}</div>
+  </div>
+
+  <button
+    className="sidebar-close"
+    onClick={onClose}
+    title={t('hidePanel')}
+  >
+    ✕
+  </button>
+</div>
 
       <button className="btn-new" onClick={onNew}>
         <IconPlus /> {t('newChat')}

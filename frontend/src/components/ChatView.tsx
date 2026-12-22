@@ -119,7 +119,7 @@ export function ChatView({
         {empty ? (
           <div className="welcome">
             <div className={`welcome-logo ${isAgent ? 'agent' : ''}`}>
-              {isAgent ? <IconBot width={30} height={30} /> : <IconSpark width={30} height={30} />}
+              {isAgent ? <IconBot width={30} height={30} /> : <img src="/ragnify-logo.png" alt="Ragnify Logo" />}
             </div>
             <div className={`mode-badge ${isAgent ? 'agent' : 'rag'}`}>
               {isAgent ? t('modeAgent') : t('modeRag')}

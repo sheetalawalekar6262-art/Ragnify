@@ -393,8 +393,8 @@
 .doc-badge {
   padding: 1px 8px;
   border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
+  background: green;
+  color: white;
   font-weight: 600;
 }
 .doc-status { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-top: 6px; }
@@ -463,7 +463,7 @@
   }
 }
 
-/* Phone (<480px): full-width drawer */
+
 @media (max-width: 480px) {
   .docs-panel,
   .docs-panel.collapsed {
