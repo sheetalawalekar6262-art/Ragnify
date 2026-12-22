@@ -169,7 +169,7 @@ def chunk_segments(
         topic_shifted = sim < cutoff and cur_tokens >= min_tokens
         exceeds_limit = (cur_tokens + tok_len) > max_tokens and cur_sents
 
-        if topic_shifted or exceeds_limit:
+        if (page != cur_page) or topic_shifted or exceeds_limit:
             chunks.append(
                 Chunk(
                     text=" ".join(cur_sents),

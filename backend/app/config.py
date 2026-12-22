@@ -1,4 +1,4 @@
-﻿"""Application configuration loaded from environment / .env file.
+"""Application configuration loaded from environment / .env file.
 
 All settings have sane defaults so the app boots and runs in *mock* mode
 without any API keys — ideal for a portfolio demo.
@@ -58,7 +58,7 @@ class Settings(BaseSettings):
     # --- Retrieval / chunking ---
     chunk_size: int = 800          # tokens
     chunk_overlap: int = 120       # tokens
-    retrieval_top_k: int = 2
+    retrieval_top_k: int = 6
     embedding_provider: str = "local"          # "local" | "openai"
     local_embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     openai_embedding_model: str = "text-embedding-3-small"

@@ -1,4 +1,4 @@
-﻿"""Word (.docx) parsing.
+"""Word (.docx) parsing.
 
 Word has no fixed pagination we can read reliably, so we group paragraphs
 (and tables) into evenly sized pseudo-pages. This keeps citations meaningful
@@ -30,7 +30,7 @@ def parse(path: Path) -> list[PageSegment]:
                 blocks.append(" | ".join(cells))
 
     if not blocks:
-        raise ParseError("Word-документ пуст или не содержит текста.")
+        raise ParseError("Word document is empty or contains no text.")
 
     segments: list[PageSegment] = []
     buf: list[str] = []
@@ -40,8 +40,8 @@ def parse(path: Path) -> list[PageSegment]:
         buf.append(block)
         size += len(block)
         if size >= _PAGE_CHAR_BUDGET:
-            segments.append(PageSegment(page=page, text="\n".join(buf), label=f"раздел {page}"))
+            segments.append(PageSegment(page=page, text="\n".join(buf), label=f"section {page}"))
             buf, size, page = [], 0, page + 1
     if buf:
-        segments.append(PageSegment(page=page, text="\n".join(buf), label=f"раздел {page}"))
+        segments.append(PageSegment(page=page, text="\n".join(buf), label=f"section {page}"))
     return segments

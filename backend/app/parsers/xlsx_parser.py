@@ -1,4 +1,4 @@
-﻿"""Excel (.xlsx) parsing — one segment per sheet, rows serialized as text.
+"""Excel (.xlsx) parsing — one segment per sheet, rows serialized as text.
 
 Each sheet becomes a "page" whose label is the sheet name, so a citation can
 point at exactly which sheet an answer came from.
@@ -45,5 +45,5 @@ def parse(path: Path) -> list[PageSegment]:
     wb.close()
 
     if not segments:
-        raise ParseError("Excel-файл пуст.")
+        raise ParseError("Excel file is empty.")
     return segments

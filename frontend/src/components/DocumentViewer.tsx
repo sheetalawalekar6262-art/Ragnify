@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnalyticsEvent, trackEvent } from '../lib/analytics'
 import { api } from '../lib/api'
 import { IconExternal } from '../lib/icons'
@@ -548,7 +548,7 @@ export function DocumentViewer({ source, onClose }: Props) {
           <div className="viewer-actions">
             <a
               className="viewer-open"
-              href={fileUrl}
+              href={mode === 'pdf' ? pdfUrl : fileUrl}
               target="_blank"
               rel="noreferrer"
               onClick={() => trackEvent(AnalyticsEvent.VIEWER_NEW_TAB, params)}
@@ -599,7 +599,7 @@ export function DocumentViewer({ source, onClose }: Props) {
               <blockquote className="viewer-snippet">{source.snippet}</blockquote>
               <a
                 className="viewer-download"
-                href={fileUrl}
+                href={mode === 'pdf' ? pdfUrl : fileUrl}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => trackEvent(AnalyticsEvent.VIEWER_DOWNLOAD, params)}

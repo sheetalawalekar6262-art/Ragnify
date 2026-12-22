@@ -1,4 +1,4 @@
-// import { useCallback, useEffect, useMemo, useState } from 'react'
+﻿// import { useCallback, useEffect, useMemo, useState } from 'react'
 // import { jsPDF } from 'jspdf'
 // import './App.css'
 // import './styles/chat.css'
@@ -851,6 +851,15 @@ export default function App() {
     setTheme(next)
   }, [theme])
 
+  const handleLogout = useCallback(() => {
+    clearToken()
+    setUser(null)
+    setConversations([])
+    setDocuments([])
+    setMessages([])
+    setActiveConversationId(null)
+  }, [])
+
   const handleOpenSource = useCallback((source: Source) => {
     trackEvent(AnalyticsEvent.SOURCE_CLICK, {
       filename: source.filename,
@@ -896,6 +905,7 @@ if (authChecking) return null
         onDelete={deleteConversation}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        onLogout={handleLogout}
         models={models}
         model={model}
         onModelChange={handleModelChange}

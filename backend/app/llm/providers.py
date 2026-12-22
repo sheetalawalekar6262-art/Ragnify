@@ -62,16 +62,16 @@ class MockProvider:
         else:
             if context:
                 reply = (
-                    f"На основе загруженных документов по вашему вопросу «{question}»:\n\n"
+                    f"Based on the uploaded documents for your question '{question}':\n\n"
                     f"{first[:600]}\n\n"
-                    "Подробности приведены в источниках ниже. "
-                    "(Демо-режим: подключите OpenAI/Anthropic/Ollama для реальных ответов.)"
+                    "See the sources below for details. "
+                    "(Demo mode: connect OpenAI/Anthropic/Ollama for real answers.)"
                 )
             else:
                 reply = (
-                    f"Вы спросили: «{question}». Я не нашёл релевантных фрагментов в "
-                    "загруженных документах. Загрузите документы или уточните вопрос.\n\n"
-                    "(Демо-режим без внешней модели.)"
+                    f"You asked: '{question}'. I could not find relevant passages in "
+                    "the uploaded documents. Upload documents or refine your question.\n\n"
+                    "(Demo mode without an external model.)"
                 )
 
         for token in _tokenize(reply):

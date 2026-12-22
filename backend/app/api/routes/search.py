@@ -27,10 +27,10 @@ _TOP_K_MIN, _TOP_K_MAX = 1, 50
 
 @router.get("", response_model=SearchResponse)
 def vector_search(
-    q: str = Query(..., min_length=1, description="Поисковый запрос"),
-    category: str | None = Query(None, description="Фильтр по категории"),
+    q: str = Query(..., min_length=1, description="Search query"),
+    category: str | None = Query(None, description="Filter by category"),
     document_ids: str | None = Query(
-        None, description="CSV списка id документов (опционально)"
+        None, description="CSV list of document IDs (optional)"
     ),
     top_k: int | None = Query(None, ge=_TOP_K_MIN, le=_TOP_K_MAX),
     db: Session = Depends(get_db),
@@ -38,7 +38,7 @@ def vector_search(
 ) -> SearchResponse:
     query = q.strip()
     if not query:
-        raise HTTPException(400, "Пустой поисковый запрос")
+        raise HTTPException(400, "Empty search query")
 
     ids = [s for s in (document_ids or "").split(",") if s.strip()]
 

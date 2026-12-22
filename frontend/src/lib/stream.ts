@@ -1,4 +1,4 @@
-import type { AgentStep, ChatMode, Source } from './types'
+﻿import type { AgentStep, ChatMode, Source } from './types'
 
 export interface ChatStreamRequest {
   message: string
@@ -96,13 +96,13 @@ export function streamChat(
         finishHandlers.onError?.(
           localStorage.getItem('lang') === 'en'
             ? 'Connection lost before completion — please try again'
-            : 'Соединение прервалось до завершения ответа — попробуйте ещё раз',
+            : 'Connection closed before the response finished — please try again',
         )
       }
     } catch (err) {
       if (controller.signal.aborted) return // user cancelled — not an error
       const fallback =
-        localStorage.getItem('lang') === 'en' ? 'Connection error' : 'Ошибка соединения'
+        localStorage.getItem('lang') === 'en' ? 'Connection error' : 'Connection error'
       finishHandlers.onError?.(err instanceof Error ? err.message : fallback)
     }
   })()

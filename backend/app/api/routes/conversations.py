@@ -43,7 +43,7 @@ def get_conversation(
 ):
     conv = get_scoped(db, Conversation, conversation_id, ws.workspace_id)
     if not conv:
-        raise HTTPException(404, "Диалог не найден")
+        raise HTTPException(404, "Conversation not found")
     return conv
 
 
@@ -54,7 +54,7 @@ def rename_conversation(
 ):
     conv = get_scoped(db, Conversation, conversation_id, ws.workspace_id)
     if not conv:
-        raise HTTPException(404, "Диалог не найден")
+        raise HTTPException(404, "Conversation not found")
     conv.title = req.title.strip() or conv.title
     db.commit()
     db.refresh(conv)
@@ -68,7 +68,7 @@ def delete_conversation(
 ):
     conv = get_scoped(db, Conversation, conversation_id, ws.workspace_id)
     if not conv:
-        raise HTTPException(404, "Диалог не найден")
+        raise HTTPException(404, "Conversation not found")
     db.delete(conv)
     db.commit()
 
@@ -84,14 +84,14 @@ def set_message_feedback(
     Conversation (JOIN по workspace_id) — прямой db.get(Message) был
     cross-workspace утечкой (Stage 4B, миграционный план)."""
     if req.value not in ("up", "down", None):
-        raise HTTPException(422, "value должен быть 'up', 'down' или null")
+        raise HTTPException(422, "value must be 'up', 'down', or null")
     msg = db.execute(
         select(Message)
         .join(Conversation, Message.conversation_id == Conversation.id)
         .where(Message.id == message_id, Conversation.workspace_id == ws.workspace_id)
     ).scalar()
     if not msg or msg.role != "assistant":
-        raise HTTPException(404, "Сообщение не найдено")
+        raise HTTPException(404, "Message not found")
     msg.feedback = req.value
     db.commit()
     db.refresh(msg)

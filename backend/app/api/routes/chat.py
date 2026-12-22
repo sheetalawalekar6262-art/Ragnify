@@ -113,7 +113,7 @@ async def chat(
     conv_created = conv is None
     if conv is None:
         if req.conversation_id:
-            raise HTTPException(404, "Диалог не найден")
+            raise HTTPException(404, "Conversation not found")
         conv = Conversation(
             title=_title_from(req.message), model=req.model,
             workspace_id=ws.workspace_id,
@@ -200,7 +200,7 @@ async def chat(
         except Exception as exc:  # noqa: BLE001
             status = "llm_error"
             error_category = type(exc).__name__
-            prefix = "Model error" if req.lang == "en" else "Ошибка модели"
+            prefix = "Model error" if req.lang == "en" else "Model error"
             yield _sse("error", {"message": f"{prefix}: {exc}"})
         llm_ms = round((time.perf_counter() - t_llm) * 1000, 1)
 
@@ -285,7 +285,7 @@ async def _gen_agent(
                 elif event == "agent_meta":
                     steps = data.get("steps") or steps
         except Exception as exc:  # noqa: BLE001
-            prefix = "Agent error" if req.lang == "en" else "Ошибка агента"
+            prefix = "Agent error" if req.lang == "en" else "Agent error"
             yield _sse("error", {"message": f"{prefix}: {exc}"})
     finally:
         db_agent.close()
@@ -326,7 +326,7 @@ def _persist_assistant(
 
 def _title_from(message: str) -> str:
     text = message.strip().replace("\n", " ")
-    return (text[:48] + "…") if len(text) > 48 else (text or "Новый чат")
+    return (text[:48] + "…") if len(text) > 48 else (text or "New chat")
 
 
 _TITLE_SYSTEM_RU = (

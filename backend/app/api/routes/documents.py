@@ -57,7 +57,7 @@ async def upload_document(
 ):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in ALLOWED_EXT:
-        raise HTTPException(400, f"Формат {ext or '?'} не поддерживается. Разрешены: PDF, Word, Excel.")
+        raise HTTPException(400, f"Format {ext or '?'} is not supported. Allowed: PDF, Word, Excel.")
 
     # Серверный лимит размера (клиентская валидация не считается): сначала по
     # content-length (быстрый отказ до чтения), затем по фактическому объёму.
@@ -65,7 +65,7 @@ async def upload_document(
     declared = file.size or 0  # UploadFile.size от FastAPI (по multipart-заголовкам)
     if declared and declared > max_bytes:
         raise HTTPException(
-            413, f"Файл больше {settings.max_upload_mb} МБ. Лимит сервера: {settings.max_upload_mb} МБ."
+            413, f"File is larger than {settings.max_upload_mb} MB. Server limit: {settings.max_upload_mb} MB."
         )
 
     doc = Document(
@@ -94,7 +94,7 @@ async def upload_document(
                 db.commit()
                 raise HTTPException(
                     413,
-                    f"Файл больше {settings.max_upload_mb} МБ. Лимит сервера: {settings.max_upload_mb} МБ.",
+                    f"File is larger than {settings.max_upload_mb} MB. Server limit: {settings.max_upload_mb} MB.",
                 )
             f.write(chunk)
     doc.size_bytes = dest.stat().st_size
@@ -118,7 +118,7 @@ def load_demo_documents(
     """
     samples_dir = settings.samples_dir
     if not samples_dir.is_dir():
-        raise HTTPException(404, "Демо-файлы недоступны на сервере")
+        raise HTTPException(404, "Demo files are not available on the server")
 
     existing = set(db.scalars(select(Document.filename)))
     created: list[Document] = []
@@ -181,7 +181,7 @@ def get_document(
 ):
     doc = get_scoped(db, Document, document_id, ws.workspace_id)
     if not doc:
-        raise HTTPException(404, "Документ не найден")
+        raise HTTPException(404, "Document not found")
     return doc
 
 
@@ -192,11 +192,11 @@ def download_document(
 ):
     doc = get_scoped(db, Document, document_id, ws.workspace_id)
     if not doc:
-        raise HTTPException(404, "Документ не найден")
+        raise HTTPException(404, "Document not found")
     ext = Path(doc.filename).suffix.lower()
     path = settings.upload_dir / f"{doc.id}{ext}"
     if not path.exists():
-        raise HTTPException(404, "Файл отсутствует на диске")
+        raise HTTPException(404, "File is missing on disk")
     # inline — иначе браузер не рендерит PDF в iframe просмотрщика
     # (при attachment окно открывается, а холст остаётся пустым).
     return FileResponse(
@@ -214,7 +214,7 @@ def delete_document(
 ):
     doc = get_scoped(db, Document, document_id, ws.workspace_id)
     if not doc:
-        raise HTTPException(404, "Документ не найден")
+        raise HTTPException(404, "Document not found")
 
     # Принцип взаимности: у парных документов (RU/EN-двойники демо-пака)
     # удаляем сразу оба; обычные загрузки удаляются поодиночке.

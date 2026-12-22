@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { IconChat, IconMoon, IconPlus, IconSpark, IconSun, IconTrash } from '../lib/icons'
 import { useSwipeDismiss } from '../hooks/useSwipeDismiss'
 import { Filters } from './Filters'
@@ -15,6 +15,7 @@ interface Props {
   onDelete: (id: string) => void
   theme: 'light' | 'dark'
   onToggleTheme: () => void
+  onLogout?: () => void
   models: ModelInfo[]
   model: string
   onModelChange: (id: string) => void
@@ -52,6 +53,7 @@ export function Sidebar({
   onDelete,
   theme,
   onToggleTheme,
+  onLogout,
   models,
   model,
   onModelChange,
@@ -67,6 +69,7 @@ export function Sidebar({
   const swipe = useSwipeDismiss(onClose, 'left', open)
 
   const [confirmingId, setConfirmingId] = useState<string | null>(null)
+  const [confirmingLogout, setConfirmingLogout] = useState(false)
 
   const targetConv = conversations.find((c) => c.id === confirmingId)
 
@@ -149,6 +152,17 @@ export function Sidebar({
           {theme === 'dark' ? <IconSun /> : <IconMoon />}
           {theme === 'dark' ? t('themeLight') : t('themeDark')}
         </button>
+        {onLogout && (
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setConfirmingLogout(true)}
+            title="Log out"
+            style={{ marginLeft: '6px' }}
+          >
+            Log out
+          </button>
+        )}
       </div>
 
       {confirmingId && targetConv && (
@@ -219,6 +233,75 @@ export function Sidebar({
                 }}
               >
                 Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {confirmingLogout && onLogout && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0, 0, 0, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            padding: '16px',
+          }}
+          onClick={() => setConfirmingLogout(false)}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '380px',
+              background: theme === 'dark' ? '#1e293b' : '#ffffff',
+              color: theme === 'dark' ? '#f8fafc' : '#0f172a',
+              borderRadius: '12px',
+              padding: '20px',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 600 }}>Log out?</h3>
+            <p style={{ margin: '0 0 20px', fontSize: '13px', opacity: 0.8, lineHeight: 1.5 }}>
+              Are you sure? you want to logout.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setConfirmingLogout(false)}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: theme === 'dark' ? '1px solid #475569' : '1px solid #cbd5e1',
+                  background: 'transparent',
+                  color: 'inherit',
+                  fontSize: '13px',
+                  cursor: 'pointer',
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmingLogout(false)
+                  onLogout()
+                }}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#ef4444',
+                  color: '#ffffff',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                Yes, Log out
               </button>
             </div>
           </div>

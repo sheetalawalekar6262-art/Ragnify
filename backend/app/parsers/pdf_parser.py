@@ -1,4 +1,4 @@
-﻿"""PDF parsing with per-page text extraction (page numbers preserved)."""
+"""PDF parsing with per-page text extraction (page numbers preserved)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -20,5 +20,5 @@ def parse(path: Path) -> list[PageSegment]:
         if text:
             segments.append(PageSegment(page=i, text=text))
     if not segments:
-        raise ParseError("PDF не содержит извлекаемого текста (возможно, скан без OCR).")
+        raise ParseError("PDF contains no extractable text (possibly a scan without OCR).")
     return segments

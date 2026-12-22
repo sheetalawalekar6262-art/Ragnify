@@ -127,7 +127,7 @@ async def run_agent(
             answer = str(action.get("answer") or "").strip()
             if not answer:
                 answer = (
-                    "Не удалось сформировать ответ."
+                    "Could not generate a response."
                     if lang != "en"
                     else "Could not form an answer."
                 )
@@ -301,7 +301,7 @@ def _step_detail(
         except json.JSONDecodeError:
             n = 0
         return (
-            f"Найдено документов: {n}"
+            f"Documents found: {n}"
             if lang != "en"
             else f"Documents found: {n}"
         )
@@ -309,7 +309,7 @@ def _step_detail(
         q = args.get("query") or ""
         n = len(hits)
         if lang != "en":
-            return f"Запрос: «{q}» → фрагментов: {n}"
+            return f"Query: '{q}' → chunks: {n}"
         return f"Query: “{q}” → fragments: {n}"
     return observation[:160]
 

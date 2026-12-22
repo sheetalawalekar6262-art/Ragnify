@@ -1,4 +1,4 @@
-interface AboutUsModalProps {
+﻿interface AboutUsModalProps {
   open: boolean;
   onClose: () => void;
 }
@@ -127,9 +127,27 @@ const REFERRED_PAPERS = [
   },
   {
     label: "Paper 7",
-    title: "CFDA at TREC 2025 Retrieval-Augmented Generation Track (2025)",
-    authors: "TREC 2025 RAG Track Proceedings (NIST)",
-    url: "https://trec.nist.gov/pubs/trec34/trec2025.html",
+    title: "From local to global: A graph RAG approach to query-focused summarization (2024)",
+    authors: "Edge, D., Trinh, H., Cheng, N., et al. • arXiv • Cited by: 4359",
+    url: "https://doi.org/10.48550/arxiv.2404.16130",
+  },
+  {
+    label: "Paper 8",
+    title: "Retrieval-augmented generation for large language models: A survey (2023)",
+    authors: "Gao, Y., Xiong, Y., Gao, X., et al. • arXiv • Cited by: 9901",
+    url: "https://doi.org/10.48550/arxiv.2312.10997",
+  },
+  {
+    label: "Paper 9",
+    title: "Dense passage retrieval for open-domain question answering (2020)",
+    authors: "Karpukhin, V., Oguz, B., Min, S., et al. • EMNLP 2020 • Cited by: 10728",
+    url: "https://doi.org/10.18653/v1/2020.emnlp-main.550",
+  },
+  {
+    label: "Paper 10",
+    title: "Corrective retrieval augmented generation (2024)",
+    authors: "Yan, S.-Q., Gu, J.-C., Zhu, Y., & Ling, Z.-H. • arXiv • Cited by: 1133",
+    url: "https://doi.org/10.48550/arxiv.2401.15884",
   },
 ];
 

@@ -46,7 +46,7 @@ settings = get_settings()
 #         if key not in seen:
 #             seen.add(key)
 #             unique.append(h)
-#     filtered = [h for h in unique if (h.get("score") or 0.0) >= 0.25]
+#     filtered = [h for h in unique if (h.get("score") or 0.0) >= 0.12]
 #     return (filtered if len(filtered) >= 2 else unique)[: max(2, k)]
 
 
@@ -80,7 +80,7 @@ settings = get_settings()
 # ) -> str:
 #     context = build_context(hits, max_tokens=max_tokens) if hits else "(no relevant fragments)"
 #     return SYSTEM_PROMPT_EN.format(context=context)
-LOW_EVIDENCE_THRESHOLD = 0.35
+LOW_EVIDENCE_THRESHOLD = 0.18
 
 SYSTEM_PROMPT_EN = """You are Ragnify, an assistant answering questions STRICTLY from the \
 provided documents. Rules:
@@ -123,7 +123,7 @@ def retrieve(
         if key not in seen:
             seen.add(key)
             unique.append(h)
-    filtered = [h for h in unique if (h.get("score") or 0.0) >= 0.25]
+    filtered = [h for h in unique if (h.get("score") or 0.0) >= 0.12]
     return (filtered if len(filtered) >= 2 else unique)[: max(2, k)]
 
 
