@@ -478,6 +478,8 @@
 //     </div>
 //   )
 // }
+import { AuthPage } from './components/AuthPage'
+import { api, clearToken, getToken, type AuthUser } from './lib/api'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { jsPDF } from 'jspdf'
 import './App.css'
@@ -496,7 +498,7 @@ import { ProviderErrorModal, isProviderError } from './components/ProviderErrorM
 import { useChat } from './hooks/useChat'
 import { AnalyticsEvent, trackEvent } from './lib/analytics'
 import { useI18n } from './lib/i18n'
-import { api } from './lib/api'
+// import { api } from './lib/api'
 import { initialPref, stripPrefParams } from './lib/prefs'
 import type { ChatMode, Conversation, DocumentItem, ModelInfo, Source } from './lib/types'
 
@@ -505,6 +507,20 @@ const THEMES: readonly Theme[] = ['light', 'dark']
 const MODES: readonly ChatMode[] = ['rag', 'agent', 'search']
 
 export default function App() {
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [authChecking, setAuthChecking] = useState(true)
+
+  useEffect(() => {
+    if (!getToken()) {
+      setAuthChecking(false)
+      return
+    }
+    api
+      .me()
+      .then(setUser)
+      .catch(() => clearToken())
+      .finally(() => setAuthChecking(false))
+  }, [])
   const { lang } = useI18n()
 
   const systemTheme = (): Theme =>
@@ -866,7 +882,8 @@ export default function App() {
       return next
     })
   }, [])
-
+if (authChecking) return null
+  if (!user) return <AuthPage onSuccess={setUser} />
   return (
     <div className="app">
       <Sidebar
